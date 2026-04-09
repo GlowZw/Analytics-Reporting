@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleet Operations Dashboard</title>
+
+  <!-- Chart.js CDN — v4.x for modern chart rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       SIDEBAR NAVIGATION
+  ════════════════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand / Logo -->
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="3" width="15" height="13" rx="2"/>
+          <path d="M16 8h4l3 5v4h-7V8z"/>
+          <circle cx="5.5" cy="18.5" r="2.5"/>
+          <circle cx="18.5" cy="18.5" r="2.5"/>
+        </svg>
+      </div>
+      <span class="sidebar__brand-text">FleetOps</span>
+    </div>
+
+    <!-- Navigation links -->
+    <nav class="sidebar__nav">
+      <ul>
+        <!-- Dashboard view -->
+        <li>
+          <a href="#" class="sidebar__link active" data-view="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Overview</span>
+          </a>
+        </li>
+        <!-- Fleet view -->
+        <li>
+          <a href="#" class="sidebar__link" data-view="fleet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="1" y="3" width="15" height="13" rx="2"/>
+              <path d="M16 8h4l3 5v4h-7V8z"/>
+              <circle cx="5.5" cy="18.5" r="2.5"/>
+              <circle cx="18.5" cy="18.5" r="2.5"/>
+            </svg>
+            <span>Fleet</span>
+          </a>
+        </li>
+        <!-- Maintenance view -->
+        <li>
+          <a href="#" class="sidebar__link" data-view="maintenance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+            <span>Maintenance</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Sidebar footer with live clock -->
+    <div class="sidebar__footer">
+      <div class="sidebar__status">
+        <span class="status-dot status-dot--online"></span>
+        <span>System Online</span>
+      </div>
+      <div class="sidebar__clock" id="liveClock">--:--:--</div>
+    </div>
+  </aside>
+
+  <!-- Mobile sidebar overlay / backdrop -->
+  <div class="sidebar__overlay" id="sidebarOverlay"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MAIN CONTENT AREA
+  ════════════════════════════════════════════════════════════ -->
+  <main class="main" id="main">
+
+    <!-- ── TOP HEADER ── -->
+    <header class="header">
+
+      <!-- Mobile menu toggle -->
+      <button class="header__menu-btn" id="menuToggle" aria-label="Toggle menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6"  x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+
+      <div class="header__title">
+        <h1>Fleet Operations Dashboard</h1>
+        <span class="header__subtitle" id="activeViewLabel">Overview — All Vehicles</span>
+      </div>
+
+      <!-- Controls: vehicle filter + date range + export -->
+      <div class="header__controls">
+
+        <!-- Vehicle filter -->
+        <div class="control-group">
+          <label for="vehicleFilter" class="control-label">Vehicle</label>
+          <select class="control-select" id="vehicleFilter">
+            <option value="ALL">All Vehicles</option>
+            <!-- Options injected by script.js after vehicle list is fetched -->
+          </select>
+        </div>
+
+        <!-- Month range — start -->
+        <div class="control-group">
+          <label for="startMonth" class="control-label">From</label>
+          <select class="control-select" id="startMonth">
+            <option value="0">Jan</option><option value="1">Feb</option>
+            <option value="2">Mar</option><option value="3">Apr</option>
+            <option value="4">May</option><option value="5">Jun</option>
+            <option value="6">Jul</option><option value="7">Aug</option>
+            <option value="8">Sep</option><option value="9">Oct</option>
+            <option value="10">Nov</option><option value="11">Dec</option>
+          </select>
+        </div>
+
+        <!-- Month range — end -->
+        <div class="control-group">
+          <label for="endMonth" class="control-label">To</label>
+          <select class="control-select" id="endMonth">
+            <option value="0">Jan</option><option value="1">Feb</option>
+            <option value="2">Mar</option><option value="3">Apr</option>
+            <option value="4">May</option><option value="5">Jun</option>
+            <option value="6">Jul</option><option value="7">Aug</option>
+            <option value="8">Sep</option><option value="9">Oct</option>
+            <option value="10">Nov</option><option value="11" selected>Dec</option>
+          </select>
+        </div>
+
+        <!-- Apply filter button -->
+        <button class="btn btn--primary" id="applyFilters">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+          </svg>
+          Apply
+        </button>
+
+        <!-- Export CSV button -->
+        <button class="btn btn--outline" id="exportCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </header>
+
+    <!-- ── PAGE VIEWS (only one visible at a time) ── -->
+    <div class="content-wrapper" id="contentWrapper">
+
+      <!-- ────────────────────────────────────────────────────
+           VIEW: OVERVIEW (DASHBOARD)
+      ──────────────────────────────────────────────────── -->
+      <section class="view active" id="view-dashboard">
+
+        <!-- Loading skeleton shown while data fetches -->
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <p>Loading dashboard data…</p>
+        </div>
+
+        <!-- ── KPI CARDS ROW ── -->
+        <div class="kpi-grid" id="kpiGrid">
+
+          <div class="kpi-card" id="kpi-uptime">
+            <div class="kpi-card__icon kpi-card__icon--blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Vehicle Uptime</p>
+              <h2 class="kpi-card__value" id="kv-uptime">--</h2>
+              <p class="kpi-card__sub">Total Time – Downtime / Total Time</p>
+            </div>
+            <div class="kpi-card__badge kpi-card__badge--up" id="kb-uptime">↑</div>
+          </div>
+
+          <div class="kpi-card" id="kpi-fuel">
+            <div class="kpi-card__icon kpi-card__icon--green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 22V8l9-6 9 6v14H3z"/>
+                <path d="M9 22V12h6v10"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Fuel Efficiency</p>
+              <h2 class="kpi-card__value" id="kv-fuel">--</h2>
+              <p class="kpi-card__sub">km per litre (fleet average)</p>
+            </div>
+            <div class="kpi-card__badge kpi-card__badge--up" id="kb-fuel">↑</div>
+          </div>
+
+          <div class="kpi-card" id="kpi-cost">
+            <div class="kpi-card__icon kpi-card__icon--orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"/>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Avg Maintenance Cost</p>
+              <h2 class="kpi-card__value" id="kv-cost">--</h2>
+              <p class="kpi-card__sub">per vehicle (current period)</p>
+            </div>
+            <div class="kpi-card__badge kpi-card__badge--down" id="kb-cost">↑</div>
+          </div>
+
+          <div class="kpi-card" id="kpi-util">
+            <div class="kpi-card__icon kpi-card__icon--teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Utilization Rate</p>
+              <h2 class="kpi-card__value" id="kv-util">--</h2>
+              <p class="kpi-card__sub">Active Time / Total Available Time</p>
+            </div>
+            <div class="kpi-card__badge kpi-card__badge--up" id="kb-util">↑</div>
+          </div>
+
+          <div class="kpi-card" id="kpi-avail">
+            <div class="kpi-card__icon kpi-card__icon--blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Fleet Availability</p>
+              <h2 class="kpi-card__value" id="kv-avail">--</h2>
+              <p class="kpi-card__sub">Vehicles available for dispatch</p>
+            </div>
+            <div class="kpi-card__badge kpi-card__badge--up" id="kb-avail">↑</div>
+          </div>
+
+          <div class="kpi-card" id="kpi-downtime">
+            <div class="kpi-card__icon kpi-card__icon--red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Total Downtime</p>
+              <h2 class="kpi-card__value" id="kv-downtime">--</h2>
+              <p class="kpi-card__sub">Cumulative fleet downtime (hrs)</p>
+            </div>
+            <div class="kpi-card__badge kpi-card__badge--down" id="kb-downtime">↑</div>
+          </div>
+
+          <div class="kpi-card" id="kpi-mttr">
+            <div class="kpi-card__icon kpi-card__icon--orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">MTTR</p>
+              <h2 class="kpi-card__value" id="kv-mttr">--</h2>
+              <p class="kpi-card__sub">Mean Time To Repair (hrs)</p>
+            </div>
+            <div class="kpi-card__badge" id="kb-mttr">–</div>
+          </div>
+
+          <div class="kpi-card" id="kpi-mtbf">
+            <div class="kpi-card__icon kpi-card__icon--green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">MTBF</p>
+              <h2 class="kpi-card__value" id="kv-mtbf">--</h2>
+              <p class="kpi-card__sub">Mean Time Between Failures (hrs)</p>
+            </div>
+            <div class="kpi-card__badge kpi-card__badge--up" id="kb-mtbf">↑</div>
+          </div>
+
+        </div><!-- /.kpi-grid -->
+
+        <!-- ── CHARTS GRID ── -->
+        <div class="charts-grid">
+
+          <!-- Chart 1: Fuel Consumption Line Chart -->
+          <div class="chart-card chart-card--wide">
+            <div class="chart-card__header">
+              <div>
+                <h3 class="chart-card__title">Fuel Consumption Trend</h3>
+                <p class="chart-card__sub">Monthly fuel used across fleet (litres)</p>
+              </div>
+              <div class="chart-card__legend" id="fuelChartLegend"></div>
+            </div>
+            <div class="chart-card__body">
+              <canvas id="chartFuel"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Maintenance Cost Bar Chart -->
+          <div class="chart-card">
+            <div class="chart-card__header">
+              <div>
+                <h3 class="chart-card__title">Maintenance Cost per Vehicle</h3>
+                <p class="chart-card__sub">Total cost ($) for current period</p>
+              </div>
+            </div>
+            <div class="chart-card__body">
+              <canvas id="chartMaintCost"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Scheduled vs Unscheduled Doughnut -->
+          <div class="chart-card">
+            <div class="chart-card__header">
+              <div>
+                <h3 class="chart-card__title">Maintenance Type Split</h3>
+                <p class="chart-card__sub">Scheduled vs Unscheduled (%)</p>
+              </div>
+            </div>
+            <div class="chart-card__body chart-card__body--centered">
+              <canvas id="chartMaintSplit"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Downtime Trend Line Chart -->
+          <div class="chart-card chart-card--wide">
+            <div class="chart-card__header">
+              <div>
+                <h3 class="chart-card__title">Fleet Downtime Trend</h3>
+                <p class="chart-card__sub">Monthly downtime hours across fleet</p>
+              </div>
+            </div>
+            <div class="chart-card__body">
+              <canvas id="chartDowntime"></canvas>
+            </div>
+          </div>
+
+        </div><!-- /.charts-grid -->
+
+        <!-- ── VEHICLE DATA TABLE ── -->
+        <div class="table-card">
+          <div class="table-card__header">
+            <div>
+              <h3 class="table-card__title">Vehicle Performance Summary</h3>
+              <p class="table-card__sub">Detailed operational data per vehicle</p>
+            </div>
+            <div class="table-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="tableSearch" placeholder="Search vehicles…" class="table-search__input" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" id="vehicleTable">
+              <thead>
+                <tr>
+                  <th data-sort="id">Vehicle ID <span class="sort-icon">⇅</span></th>
+                  <th data-sort="name">Name <span class="sort-icon">⇅</span></th>
+                  <th data-sort="type">Type <span class="sort-icon">⇅</span></th>
+                  <th data-sort="distance">Distance (km) <span class="sort-icon">⇅</span></th>
+                  <th data-sort="fuelUsed">Fuel Used (L) <span class="sort-icon">⇅</span></th>
+                  <th data-sort="fuelEff">Efficiency (km/L) <span class="sort-icon">⇅</span></th>
+                  <th data-sort="uptime">Uptime % <span class="sort-icon">⇅</span></th>
+                  <th data-sort="downtime">Downtime (hrs) <span class="sort-icon">⇅</span></th>
+                  <th data-sort="maintenanceCost">Maint. Cost (R) <span class="sort-icon">⇅</span></th>
+                  <th data-sort="status">Status <span class="sort-icon">⇅</span></th>
+                </tr>
+              </thead>
+              <tbody id="vehicleTableBody">
+                <!-- Rows injected by script.js -->
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div class="table-footer">
+            <span class="table-count" id="tableCount">Showing 0 of 0 records</span>
+            <div class="pagination" id="pagination"></div>
+          </div>
+        </div><!-- /.table-card -->
+
+      </section><!-- /#view-dashboard -->
+
+      <!-- ────────────────────────────────────────────────────
+           VIEW: FLEET
+      ──────────────────────────────────────────────────── -->
+      <section class="view" id="view-fleet">
+
+        <!-- Fleet-specific KPI row -->
+        <div class="kpi-grid kpi-grid--4col">
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Total Distance</p>
+              <h2 class="kpi-card__value" id="fv-distance">--</h2>
+              <p class="kpi-card__sub">km covered this period</p>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 22V8l9-6 9 6v14H3z"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Total Fuel Consumed</p>
+              <h2 class="kpi-card__value" id="fv-fuelTotal">--</h2>
+              <p class="kpi-card__sub">litres this period</p>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Idle Time</p>
+              <h2 class="kpi-card__value" id="fv-idle">--</h2>
+              <p class="kpi-card__sub">hours idling</p>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"/>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Cost per Kilometre</p>
+              <h2 class="kpi-card__value" id="fv-cpk">--</h2>
+              <p class="kpi-card__sub">$/km fleet average</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fleet charts -->
+        <div class="charts-grid">
+          <div class="chart-card chart-card--wide">
+            <div class="chart-card__header">
+              <div>
+                <h3 class="chart-card__title">Monthly Distance Covered</h3>
+                <p class="chart-card__sub">Total km per month</p>
+              </div>
+            </div>
+            <div class="chart-card__body">
+              <canvas id="chartDistance"></canvas>
+            </div>
+          </div>
+          <div class="chart-card chart-card--wide">
+            <div class="chart-card__header">
+              <div>
+                <h3 class="chart-card__title">Utilization Rate per Vehicle</h3>
+                <p class="chart-card__sub">Active hours / total available hours</p>
+              </div>
+            </div>
+            <div class="chart-card__body">
+              <canvas id="chartUtilization"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </section><!-- /#view-fleet -->
+
+      <!-- ────────────────────────────────────────────────────
+           VIEW: MAINTENANCE
+      ──────────────────────────────────────────────────── -->
+      <section class="view" id="view-maintenance">
+
+        <!-- Maintenance-specific KPI row -->
+        <div class="kpi-grid kpi-grid--4col">
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Total Breakdowns</p>
+              <h2 class="kpi-card__value" id="mv-breakdowns">--</h2>
+              <p class="kpi-card__sub">For this period</p>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">MTTR</p>
+              <h2 class="kpi-card__value" id="mv-mttr">--</h2>
+              <p class="kpi-card__sub">Mean Time To Repair (hrs)</p>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">MTBF</p>
+              <h2 class="kpi-card__value" id="mv-mtbf">--</h2>
+              <p class="kpi-card__sub">Mean Time Between Failures (hrs)</p>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"/>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div class="kpi-card__body">
+              <p class="kpi-card__label">Total Maint. Cost</p>
+              <h2 class="kpi-card__value" id="mv-totalCost">--</h2>
+              <p class="kpi-card__sub">For this period</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Maintenance charts -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-card__header">
+              <div>
+                <h3 class="chart-card__title">Monthly Breakdowns</h3>
+                <p class="chart-card__sub">Count of breakdown events per month</p>
+              </div>
+            </div>
+            <div class="chart-card__body">
+              <canvas id="chartBreakdowns"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card__header">
+              <div>
+                <h3 class="chart-card__title">MTTR Trend</h3>
+                <p class="chart-card__sub">Monthly average repair time (hrs)</p>
+              </div>
+            </div>
+            <div class="chart-card__body">
+              <canvas id="chartMttr"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Maintenance events table -->
+        <div class="table-card">
+          <div class="table-card__header">
+            <div>
+              <h3 class="table-card__title">Maintenance Event Log</h3>
+              <p class="table-card__sub">All maintenance activities this period</p>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" id="eventsTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Vehicle</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Duration (hrs)</th>
+                  <th>Cost ($)</th>
+                </tr>
+              </thead>
+              <tbody id="eventsTableBody">
+                <!-- Rows injected by script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section><!-- /#view-maintenance -->
+
+    </div><!-- /#contentWrapper -->
+
+    <!-- ── FOOTER ── -->
+    <footer class="footer">
+      <span>Fleet Operations Dashboard &copy; 2026</span>
+      <span id="currentDate">--</span>
+      <span id="lastUpdated">Last updated: --</span>
+    </footer>
+
+  </main><!-- /#main -->
+
+  <!-- Toast notification container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Data layer (must load before script.js) -->
+  <script src="data.js"></script>
+
+  <!-- Main application logic -->
+  <script src="script.js"></script>
+
+</body>
+</html>
