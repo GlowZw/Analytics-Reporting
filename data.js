@@ -11,14 +11,14 @@
    VEHICLE MASTER LIST
 ───────────────────────────────────────────────────────────── */
 const VEHICLES = [
-  { id: "V001", name: "Truck Alpha",   type: "Heavy Truck",   plate: "JHB-001-GP" },
-  { id: "V002", name: "Van Beta",      type: "Light Van",     plate: "JHB-002-GP" },
-  { id: "V003", name: "Truck Gamma",   type: "Heavy Truck",   plate: "CPT-003-WC" },
-  { id: "V004", name: "Bakkie Delta",  type: "Pickup",        plate: "DBN-004-KZ" },
-  { id: "V005", name: "Bus Epsilon",   type: "Passenger Bus", plate: "JHB-005-GP" },
-  { id: "V006", name: "Van Zeta",      type: "Light Van",     plate: "PTA-006-GP" },
-  { id: "V007", name: "Truck Eta",     type: "Heavy Truck",   plate: "CPT-007-WC" },
-  { id: "V008", name: "Bakkie Theta",  type: "Pickup",        plate: "JHB-008-GP" },
+  { id: "V001", name: "Farm Truck",   type: "Heavy Truck",   plate: "JHB-001-GP" },
+  { id: "V002", name: "DH Van",      type: "Light Van",     plate: "JHB-002-GP" },
+  { id: "V003", name: "Ubuntu Truck",   type: "Heavy Truck",   plate: "CPT-003-WC" },
+  { id: "V004", name: "Security Delta",  type: "Pickup",        plate: "DBN-004-KZ" },
+  { id: "V005", name: "Utong Bus",   type: "Passenger Bus", plate: "JHB-005-GP" },
+  { id: "V006", name: "Quantum Van",      type: "Light Van",     plate: "PTA-006-GP" },
+  { id: "V007", name: "Grounds Truck",     type: "Heavy Truck",   plate: "CPT-007-WC" },
+  { id: "V008", name: "Farm Pickup",  type: "Pickup",        plate: "JHB-008-GP" },
 ];
 
 /* ─────────────────────────────────────────────────────────────
@@ -43,14 +43,14 @@ const _fleetRawData = {
 
   /* Per-vehicle operational snapshot (current period) */
   vehicles: [
-    { id:"V001", name:"Truck Alpha",   type:"Heavy Truck",   distance:9800,  fuelUsed:820,  status:"Active",      maintenanceCost:2400, activeHours:520, totalHours:672, downtime:18 },
-    { id:"V002", name:"Van Beta",      type:"Light Van",     distance:7200,  fuelUsed:480,  status:"Active",      maintenanceCost:1100, activeHours:540, totalHours:672, downtime:8  },
-    { id:"V003", name:"Truck Gamma",   type:"Heavy Truck",   distance:8900,  fuelUsed:790,  status:"In Repair",   maintenanceCost:3800, activeHours:390, totalHours:672, downtime:62 },
-    { id:"V004", name:"Bakkie Delta",  type:"Pickup",        distance:6100,  fuelUsed:410,  status:"Active",      maintenanceCost:950,  activeHours:560, totalHours:672, downtime:12 },
-    { id:"V005", name:"Bus Epsilon",   type:"Passenger Bus", distance:11400, fuelUsed:980,  status:"Active",      maintenanceCost:2100, activeHours:510, totalHours:672, downtime:22 },
-    { id:"V006", name:"Van Zeta",      type:"Light Van",     distance:6800,  fuelUsed:460,  status:"Maintenance", maintenanceCost:1450, activeHours:430, totalHours:672, downtime:35 },
-    { id:"V007", name:"Truck Eta",     type:"Heavy Truck",   distance:9200,  fuelUsed:810,  status:"Active",      maintenanceCost:2750, activeHours:505, totalHours:672, downtime:25 },
-    { id:"V008", name:"Bakkie Theta",  type:"Pickup",        distance:5800,  fuelUsed:390,  status:"Active",      maintenanceCost:880,  activeHours:580, totalHours:672, downtime:6  },
+    { id:"V001", name:"Farm Truck",   type:"Heavy Truck",   distance:9800,  fuelUsed:820,  status:"Active",      maintenanceCost:2400, activeHours:520, totalHours:672, downtime:18 },
+    { id:"V002", name:"DH Van",      type:"Light Van",     distance:7200,  fuelUsed:480,  status:"Active",      maintenanceCost:1100, activeHours:540, totalHours:672, downtime:8  },
+    { id:"V003", name:"Ubuntu Truck",   type:"Heavy Truck",   distance:8900,  fuelUsed:790,  status:"In Repair",   maintenanceCost:3800, activeHours:390, totalHours:672, downtime:62 },
+    { id:"V004", name:"Security Pickup",  type:"Pickup",        distance:6100,  fuelUsed:410,  status:"Active",      maintenanceCost:950,  activeHours:560, totalHours:672, downtime:12 },
+    { id:"V005", name:"Utong Bus",   type:"Passenger Bus", distance:11400, fuelUsed:980,  status:"Active",      maintenanceCost:2100, activeHours:510, totalHours:672, downtime:22 },
+    { id:"V006", name:"Quantum Van",      type:"Light Van",     distance:6800,  fuelUsed:460,  status:"Maintenance", maintenanceCost:1450, activeHours:430, totalHours:672, downtime:35 },
+    { id:"V007", name:"Grounds Truck",     type:"Heavy Truck",   distance:9200,  fuelUsed:810,  status:"Active",      maintenanceCost:2750, activeHours:505, totalHours:672, downtime:25 },
+    { id:"V008", name:"Farm Pickup",  type:"Pickup",        distance:5800,  fuelUsed:390,  status:"Active",      maintenanceCost:880,  activeHours:580, totalHours:672, downtime:6  },
   ],
 
   /* Summary KPIs (current period) */
@@ -86,14 +86,14 @@ const _maintenanceRawData = {
 
   /* Maintenance cost per vehicle */
   costPerVehicle: [
-    { vehicleId:"V001", vehicleName:"Truck Alpha",  cost:2400 },
-    { vehicleId:"V002", vehicleName:"Van Beta",     cost:1100 },
-    { vehicleId:"V003", vehicleName:"Truck Gamma",  cost:3800 },
-    { vehicleId:"V004", vehicleName:"Bakkie Delta", cost:950  },
-    { vehicleId:"V005", vehicleName:"Bus Epsilon",  cost:2100 },
-    { vehicleId:"V006", vehicleName:"Van Zeta",     cost:1450 },
-    { vehicleId:"V007", vehicleName:"Truck Eta",    cost:2750 },
-    { vehicleId:"V008", vehicleName:"Bakkie Theta", cost:880  },
+    { vehicleId:"V001", vehicleName:"Farm Truck",  cost:2400 },
+    { vehicleId:"V002", vehicleName:"DH Van",     cost:1100 },
+    { vehicleId:"V003", vehicleName:"Ubuntu Truck",  cost:3800 },
+    { vehicleId:"V004", vehicleName:"Security Pickup", cost:950  },
+    { vehicleId:"V005", vehicleName:"Utong Bus",  cost:2100 },
+    { vehicleId:"V006", vehicleName:"Quantum Van",     cost:1450 },
+    { vehicleId:"V007", vehicleName:"Grounds Truck",    cost:2750 },
+    { vehicleId:"V008", vehicleName:"Farm Pickup", cost:880  },
   ],
 
   /* MTTR trend per month */
